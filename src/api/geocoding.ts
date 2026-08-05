@@ -1,6 +1,5 @@
-import type { City, GeocodingResponse } from "./types.ts";
-
-const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+import type { City, GeocodingResponse } from "../types/City.ts";
+import { GEOCODING_URL } from "../utils/constants.ts";
 
 export async function geocode(name: string): Promise<City | null> {
   const trimmed = name.trim();
@@ -25,11 +24,4 @@ export async function geocode(name: string): Promise<City | null> {
     admin1: result.admin1,
     country_code: result.country_code,
   };
-}
-
-export function formatCity(city: City): string {
-  const parts = [city.name];
-  if (city.admin1 && city.admin1 !== city.name) parts.push(city.admin1);
-  if (city.country) parts.push(city.country);
-  return parts.join(", ");
 }

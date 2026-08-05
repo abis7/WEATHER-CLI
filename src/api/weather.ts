@@ -1,13 +1,12 @@
+import type { City } from "../types/City.ts";
 import type {
-  City,
   DailyForecast,
   DailyForecastResponse,
   ForecastResponse,
   TemperatureUnit,
   WeatherReading,
-} from "./types.ts";
-
-const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+} from "../types/Weather.ts";
+import { FORECAST_URL } from "../utils/constants.ts";
 
 export async function getWeather(
   city: City,

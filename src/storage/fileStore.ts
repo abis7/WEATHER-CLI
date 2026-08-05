@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { mkdirSync } from "node:fs";
-import type { AppData } from "./types.ts";
+import type { AppData } from "../types/AppData.ts";
 
 const CONFIG_DIR = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
 const APP_DIR = join(CONFIG_DIR, "weather-cli");

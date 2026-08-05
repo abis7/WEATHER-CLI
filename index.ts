@@ -1,7 +1,9 @@
-import type { AppData } from "./src/types.ts";
-import { loadData } from "./src/storage.ts";
-import { renderMenu, handleOption } from "./src/menu.ts";
-import { readLine, clearScreen, print } from "./src/io.ts";
+import type { AppData } from "./src/types/AppData.ts";
+import type { MenuOption } from "./src/types/MenuOption.ts";
+import { loadData } from "./src/storage/fileStore.ts";
+import { renderMenu, handleOption } from "./src/presentation/menu.ts";
+import { readLine } from "./src/presentation/input.ts";
+import { clearScreen, print } from "./src/presentation/output.ts";
 
 async function main(): Promise<void> {
   const data: AppData = await loadData();
@@ -15,7 +17,7 @@ async function main(): Promise<void> {
       print("\nEntrada cancelada. Saliendo...");
       break;
     }
-    running = await handleOption(option.trim(), data);
+    running = await handleOption(option.trim() as MenuOption, data);
   }
 }
 

@@ -1,4 +1,4 @@
-import { red } from "./colors.ts";
+import { red } from "../utils/colors.ts";
 
 export function print(message: string = ""): void {
   console.log(message);
@@ -6,10 +6,6 @@ export function print(message: string = ""): void {
 
 export function printError(message: string): void {
   console.error(red(message));
-}
-
-export function readLine(message: string = ""): string | null {
-  return prompt(message);
 }
 
 export function clearScreen(): void {
