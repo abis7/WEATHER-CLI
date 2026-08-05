@@ -1,11 +1,18 @@
 import type { AppData, City } from "./types.ts";
 import { geocode, formatCity } from "./geocoding.ts";
-import { getWeather } from "./forecast.ts";
+import { getWeather, getDailyForecast } from "./forecast.ts";
 import { saveData } from "./storage.ts";
 import { print, printError, readLine, pause } from "./io.ts";
-import { cyan, yellow, green } from "./colors.ts";
+import { cyan, yellow, green, bold } from "./colors.ts";
+import { describeWeatherCode } from "./weathercodes.ts";
 
 const BORDER = "════════════════════════════════════════";
+
+const DATE_FMT = new Intl.DateTimeFormat("es", {
+  weekday: "short",
+  day: "2-digit",
+  month: "short",
+});
 
 export function renderMenu(data: AppData): void {
   print(`\n${cyan(BORDER)}`);
@@ -16,6 +23,7 @@ export function renderMenu(data: AppData): void {
   print(`  ${cyan("3.")} Buscar y agregar ciudad`);
   print(`  ${cyan("4.")} Eliminar ciudad`);
   print(`  ${cyan("5.")} Establecer ciudad default`);
+  print(`  ${cyan("6.")} Pronóstico de 7 días`);
   print(`  ${cyan("8.")} Ajustes (°C)`);
   print(`  ${cyan("9.")} Salir`);
   print(cyan(BORDER));
@@ -40,6 +48,9 @@ export async function handleOption(
       return true;
     case "5":
       await setDefaultCity(data);
+      return true;
+    case "6":
+      await show7DayForecast(data);
       return true;
     case "8":
       await settings(data);
@@ -173,6 +184,30 @@ async function setDefaultCity(data: AppData): Promise<void> {
   data.defaultCity = city;
   await saveData(data);
   print(green("Ciudad default guardada correctamente."));
+  await pause();
+}
+
+async function show7DayForecast(data: AppData): Promise<void> {
+  if (!data.defaultCity) {
+    print("No hay ciudad default configurada. Usa la opción 5 para establecerla.");
+    await pause();
+    return;
+  }
+  const city = data.defaultCity;
+  print(`\nConsultando pronóstico de 7 días para ${formatCity(city)}...`);
+  try {
+    const forecast = await getDailyForecast(city, data.settings.unit);
+    const unitSymbol = data.settings.unit === "celsius" ? "C" : "F";
+    print(`\n${cyan(`Pronóstico para ${formatCity(city)} (7 días):`)}`);
+    for (const day of forecast) {
+      const date = DATE_FMT.format(new Date(day.date + "T00:00:00"));
+      const description = describeWeatherCode(day.weatherCode);
+      const temps = yellow(`${day.tempMax}° / ${day.tempMin}° ${unitSymbol}`);
+      print(`  ${bold(date)}  ${description}  ${temps}  ${day.precipitation} mm`);
+    }
+  } catch (err) {
+    printError(`Error de red: ${err instanceof Error ? err.message : String(err)}`);
+  }
   await pause();
 }
 
